@@ -11,7 +11,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
 
   const { scrollY } = useScroll()
-
+  
   // Transform scroll position to width percentage
   const navWidth = useTransform(scrollY, [0, 100], [95, 85])
 
@@ -33,19 +33,41 @@ const Navbar = () => {
     setIsMobileMenuOpen(false)
   }
 
+  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault()
+    closeMobileMenu()
+    
+    if (window.location.pathname !== '/') {
+      window.location.href = `/#${targetId}`
+      return
+    }
+
+    const element = document.getElementById(targetId)
+    if (element) {
+      const offset = 100 // offset for fixed navbar
+      const elementPosition = element.getBoundingClientRect().top
+      const offsetPosition = elementPosition + window.pageYOffset - offset
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      })
+    }
+  }
+
   return (
     <>
-      <motion.nav
+      <motion.nav 
         style={{
           width: useTransform(navWidth, (w) => `${w}vw`),
         }}
         initial={{ y: -100, opacity: 0 }}
-        animate={{
-          y: 0,
+        animate={{ 
+          y: 0, 
           opacity: 1,
           scale: isScrolled ? 0.98 : 1,
         }}
-        transition={{
+        transition={{ 
           duration: 0.5,
           type: "spring",
           stiffness: 100,
@@ -64,7 +86,7 @@ const Navbar = () => {
               alt="Pixelate Logo"
               width={180}
               height={60}
-              className="  w-[140px] sm:w-[160px] md:w-[180px] lg:w-[150px]"
+              className="w-[140px] sm:w-[160px] md:w-[180px] lg:w-[150px]"
             />
           </motion.div>
         </Link>
@@ -74,39 +96,35 @@ const Navbar = () => {
           <Link href="/" className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
             Home
           </Link>
-          <Link href="/#about" onClick={closeMobileMenu} className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
+          <a href="#about" onClick={(e) => handleSmoothScroll(e, 'about')} className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
             About Us
-          </Link>
-          <Link href="/projects" onClick={closeMobileMenu}  className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
+          </a>
+          <Link href="/projects" className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
             Projects
           </Link>
-          <Link href="/services" onClick={closeMobileMenu} className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
+          <a href="#service" onClick={(e) => handleSmoothScroll(e, 'service')} className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
             Services
-          </Link>
-          <Link href="/#process" onClick={closeMobileMenu} className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
+          </a>
+          <a href="#process" onClick={(e) => handleSmoothScroll(e, 'process')} className="rounded-2xl px-3 py-2 text-sm text-white transition-colors hover:bg-black/15 xl:px-4 xl:text-base cursor-pointer">
             Process
-          </Link>
+          </a>
         </div>
 
-        {/* Right Side - Theme Toggle & Contact Button */}
+        {/* Right Side - Contact Button & Mobile Toggle */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-
-
-          <Link
-            href="/contact"
-            onClick={closeMobileMenu}
-            className="hidden rounded-full bg-gray-700 px-4 py-2 text-sm text-white text-center transition-all hover:bg-gray-600 active:scale-95 sm:block lg:px-6 xl:text-base mx-auto"
+          <a
+            href="#contact"
+            onClick={(e) => handleSmoothScroll(e, 'contact')}
+            className="hidden rounded-full bg-gray-700 px-4 py-2 text-sm text-white text-center transition-all hover:bg-gray-600 active:scale-95 sm:block lg:px-6 xl:text-base mx-auto cursor-pointer"
           >
             Contact Us
-          </Link>
+          </a>
 
           {/* Mobile Menu Button */}
           <button
             onClick={toggleMobileMenu}
             className="rounded-full p-2 text-white transition-all hover:bg-white/10 active:scale-95 lg:hidden"
             aria-label="Toggle menu"
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-navigation"
           >
             {isMobileMenuOpen ? <X size={22} className="sm:h-6 sm:w-6" /> : <Menu size={22} className="sm:h-6 sm:w-6" />}
           </button>
@@ -115,7 +133,7 @@ const Navbar = () => {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <motion.div
+        <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -125,11 +143,9 @@ const Navbar = () => {
       )}
 
       {/* Mobile Menu */}
-      <motion.div
-        id="mobile-navigation"
-        inert={!isMobileMenuOpen}
+      <motion.div 
         initial={{ opacity: 0, y: -20 }}
-        animate={{
+        animate={{ 
           opacity: isMobileMenuOpen ? 1 : 0,
           y: isMobileMenuOpen ? 0 : -20,
           pointerEvents: isMobileMenuOpen ? 'auto' : 'none'
@@ -139,47 +155,48 @@ const Navbar = () => {
       >
         <div className="flex max-h-[calc(100vh-120px)] flex-col overflow-y-auto p-4 sm:p-5">
           <Link
-            href="/" onClick={closeMobileMenu}
-
+            href="/"
+            onClick={closeMobileMenu}
             className="rounded-xl px-4 py-3.5 text-base text-white transition-all hover:bg-white/10 active:bg-white/15 sm:text-lg cursor-pointer"
           >
             Home
           </Link>
-          <Link
-            href="/#about"
-            onClick={closeMobileMenu}
+          <a
+            href="#about"
+            onClick={(e) => handleSmoothScroll(e, 'about')}
             className="rounded-xl px-4 py-3.5 text-base text-white transition-all hover:bg-white/10 active:bg-white/15 sm:text-lg cursor-pointer"
           >
             About Us
-          </Link>
+          </a>
           <Link
-            href="/projects" onClick={closeMobileMenu}
+            href="/projects"
+            onClick={closeMobileMenu}
             className="rounded-xl px-4 py-3.5 text-base text-white transition-all hover:bg-white/10 active:bg-white/15 sm:text-lg cursor-pointer"
           >
             Projects
           </Link>
-          <Link
-            href="/services"
-            onClick={closeMobileMenu}
+          <a
+            href="#service"
+            onClick={(e) => handleSmoothScroll(e, 'service')}
             className="rounded-xl px-4 py-3.5 text-base text-white transition-all hover:bg-white/10 active:bg-white/15 sm:text-lg cursor-pointer"
           >
             Services
-          </Link>
-          <Link
-            href="/#process"
-            onClick={closeMobileMenu}
+          </a>
+          <a
+            href="#process"
+            onClick={(e) => handleSmoothScroll(e, 'process')}
             className="rounded-xl px-4 py-3.5 text-base text-white transition-all hover:bg-white/10 active:bg-white/15 sm:text-lg cursor-pointer"
           >
             Process
-          </Link>
+          </a>
           <div className="mt-2 border-t border-white/10 pt-3">
-            <Link
-              href="/contact"
-              onClick={closeMobileMenu}
-              className="block rounded-full bg-gradient-to-r from-gray-700 to-gray-600 px-6 py-3.5 text-center text-base font-medium text-white transition-all hover:from-gray-600 hover:to-gray-500 active:scale-[0.98] sm:text-lg"
+            <a
+              href="#contact"
+              onClick={(e) => handleSmoothScroll(e, 'contact')}
+              className="block rounded-full bg-gradient-to-r from-gray-700 to-gray-600 px-6 py-3.5 text-center text-base font-medium text-white transition-all hover:from-gray-600 hover:to-gray-500 active:scale-[0.98] sm:text-lg cursor-pointer"
             >
               Contact Us
-            </Link>
+            </a>
           </div>
         </div>
       </motion.div>

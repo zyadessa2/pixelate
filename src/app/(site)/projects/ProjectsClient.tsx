@@ -1,15 +1,20 @@
 "use client"
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { Calendar, MapPin } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import Header from '@/src/components/Header'
 import GetInTouch from '../_components/GetInTouch'
 import { getImageUrl } from '@/src/lib/image-utils'
+import ProjectModal, { Project } from '@/src/components/ProjectModal'
 import type { PublicProject } from '@/src/lib/projects'
 
-const ProjectsClient = ({ projects }: { projects: PublicProject[] }) => {
+interface ProjectsClientProps {
+  projects: PublicProject[]
+}
+
+const ProjectsClient = ({ projects }: ProjectsClientProps) => {
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
 
   // Hero Images for slideshow
@@ -24,10 +29,31 @@ const ProjectsClient = ({ projects }: { projects: PublicProject[] }) => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % heroImages.length)
-    }, 2000) // Change image every 2 seconds
+    }, 2000)
 
     return () => clearInterval(interval)
   }, [heroImages.length])
+
+  const openProjectModal = (project: PublicProject) => {
+    setSelectedProject({
+      id: project.id,
+      mainTitle: project.mainTitle,
+      client: project.client,
+      location: project.location,
+      date: project.date,
+      clientLogo: project.clientLogo,
+      category: project.category,
+      featured: project.featured,
+      overview: project.overview,
+      stats: project.stats as { value: string; label: string }[],
+      services: project.services,
+      images: project.images,
+    })
+  }
+
+  const closeProjectModal = () => {
+    setSelectedProject(null)
+  }
 
   return (
     <main id="main-content" className="relative bg-[#0F1419] pt-25 min-h-screen overflow-hidden">
@@ -47,7 +73,7 @@ const ProjectsClient = ({ projects }: { projects: PublicProject[] }) => {
       >
         <Image
           src="/hero-portfolio.png"
-          alt=""
+          alt="Background"
           fill
           sizes="(max-width: 1280px) 100vw, 1280px"
           className="object-cover"
@@ -97,13 +123,13 @@ const ProjectsClient = ({ projects }: { projects: PublicProject[] }) => {
         </div>
       </section>
 
-      <section className="relative px-4 py-12 sm:px-6 md:py-16 lg:px-8 lg:py-20 ">
+      <section className="relative px-4 py-12 sm:px-6 md:py-16 lg:px-8 lg:py-20">
         <div className="absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2">
           <div className="h-[600px] w-[90vw] max-w-[1283px] rounded-[20px] bg-[#2B353C] opacity-[0.07] sm:h-[700px] sm:rounded-[25px] md:h-[900px] md:rounded-[30px] lg:h-[1100px] lg:rounded-[35px]" />
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl">
-          <h1 className="mb-6 text-center text-3xl font-semibold text-white sm:text-4xl">Our event & creative projects</h1>
+          <h1 className="sr-only">Our Event & Creative Projects</h1>
           <Header
             word1="port"
             word2="folio"
@@ -118,12 +144,12 @@ const ProjectsClient = ({ projects }: { projects: PublicProject[] }) => {
             )}
 
             {projects.map((project) => (
-              <Link
+              <div
                 key={project.id}
-                href={`/projects/${project.id}`}
+                onClick={() => openProjectModal(project)}
                 className="group block w-full overflow-hidden rounded-[20px] bg-[#2B353C]/60 backdrop-blur-sm transition-all duration-300 hover:border-[#73828D]/40 hover:shadow-lg cursor-pointer"
               >
-                <div className="flex items-center justify-between border-b border-[#73828D]/20 px-3  sm:px-4  md:px-5 -py-3 max-h-23">
+                <div className="flex items-center justify-between border-b border-[#73828D]/20 px-3 sm:px-4 md:px-5 -py-3 max-h-23">
                   <div>
                     <Image
                       src="/pixelate-svg-white.svg"
@@ -174,52 +200,17 @@ const ProjectsClient = ({ projects }: { projects: PublicProject[] }) => {
                           </div>
                         </div>
                       </div>
-
-                      <div className="hidden rounded-lg sm:block absolute -bottom-5 right-0 sm:-bottom-15 sm:right-0 md:-bottom-15 md:right-10 lg:-bottom-15 lg:right-0">
-                          <Image
-                            src={getImageUrl(project.clientLogo)}
-                            alt={`${project.client} Logo`}
-                            width={250}
-                            height={80}
-                            className="object-contain"
-                          />
-                      </div>
                     </div>
                   </div>
-
-                  {/* Thumbnails Section
-                  {project.images && project.images.length > 1 && (
-                    <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-                      {project.images.slice(0, 5).map((img, index) => (
-                        <div
-                          key={index}
-                          className="relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-[#2B353C] transition-all hover:ring-2 hover:ring-white/50"
-                        >
-                          <Image
-                            src={getImageUrl(img)}
-                            alt={`${project.mainTitle} - Thumbnail ${index + 1}`}
-                            fill
-                            sizes="(max-width: 1280px) 100vw, 1280px"
-                            className="object-cover"
-                          />
-                        </div>
-                      ))}
-                      {project.images.length > 5 && (
-                        <div className="flex h-16 w-24 flex-shrink-0 items-center justify-center rounded-lg bg-[#2B353C]/80 text-sm text-gray-300">
-                          +{project.images.length - 5} more
-                        </div>
-                      )}
-                    </div>
-                  )} */}
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-
-      <GetInTouch/>
+      <ProjectModal project={selectedProject} onClose={closeProjectModal} />
+      <GetInTouch />
     </main>
   )
 }

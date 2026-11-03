@@ -4,7 +4,7 @@ export const site = {
   name: 'Pixelate',
   url: 'https://www.pixelateuae.com',
   description: 'Pixelate provides event production, audio visual lighting, LED screens, exhibitions and creative design in Dubai, UAE. Plan your next event with our team.',
-  email: 'eslam@pixelateuae.com',
+  email: 'info@pixelateuae.com',
   phone: '+971555570449',
   streetAddress: 'Office 1914, 19th Floor, The Binary by Omniyat, Business Bay',
   address: 'Office 1914, 19th Floor, The Binary by Omniyat, Business Bay, Dubai, United Arab Emirates',
