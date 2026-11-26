@@ -1,18 +1,14 @@
 "use client"
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { MapPin, Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { MapPin, Calendar, ChevronLeft } from 'lucide-react'
+import { useEffect } from 'react'
 import GetInTouch from '../../_components/GetInTouch'
-import { getImageUrl } from '@/src/lib/image-utils'
+import ProjectGallery from '@/src/components/ProjectGallery'
 
 import type { PublicProject } from '@/src/lib/projects'
 
 const ProjectDetailClient = ({ project }: { project: PublicProject }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const images = project.images.length ? project.images : ['/placeholder-image.jpg']
-
   useEffect(() => {
     fetch('/api/analytics/project-view', {
       method: 'POST',
@@ -21,87 +17,9 @@ const ProjectDetailClient = ({ project }: { project: PublicProject }) => {
     }).catch(console.error)
   }, [project.id])
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length)
-  }
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length)
-  }
-
   return (
     <main id="main-content" className="relative min-h-screen pt-28 bg-[#0F1419]">
-      <section className="relative h-[300px] w-full sm:h-[400px] md:h-[500px] lg:h-[600px]">
-        <div className="relative h-full w-full">
-          <Image
-            src={getImageUrl(images[currentImageIndex])}
-            alt={`${project.mainTitle} - Image ${currentImageIndex + 1}`}
-            fill
-            sizes="100vw"
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-black/40" />
-        </div>
-
-        <button
-          onClick={prevImage}
-          className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 backdrop-blur-sm transition-all hover:bg-white/20 md:left-8 md:p-3"
-          aria-label="Previous image"
-        >
-          <ChevronLeft className="h-5 w-5 text-white md:h-6 md:w-6" />
-        </button>
-        <button
-          onClick={nextImage}
-          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 backdrop-blur-sm transition-all hover:bg-white/20 md:right-8 md:p-3"
-          aria-label="Next image"
-        >
-          <ChevronRight className="h-5 w-5 text-white md:h-6 md:w-6" />
-        </button>
-
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-12 text-center">
-          <h1 className="font-[family-name:var(--font-outerion)] text-5xl font-normal text-white drop-shadow-2xl sm:text-6xl md:text-7xl lg:text-8xl">
-            {project.mainTitle}
-          </h1>
-        </div>
-
-        <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
-          {images.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentImageIndex(index)}
-              className={`h-2 w-2 rounded-full transition-all ${
-                index === currentImageIndex ? 'w-8 bg-white' : 'bg-white/50 hover:bg-white/70'
-              }`}
-              aria-label={`Go to image ${index + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* Small Thumbnail Previews (Left & Right) */}
-        <div className="pointer-events-none absolute left-20 top-1/2 hidden -translate-y-1/2 lg:block">
-          <div className="relative h-24 w-16 overflow-hidden rounded-lg opacity-70">
-            <Image
-              src={getImageUrl(images[(currentImageIndex - 1 + images.length) % images.length])}
-              alt="Previous"
-              fill
-              sizes="64px"
-              className="object-cover"
-            />
-          </div>
-        </div>
-        <div className="pointer-events-none absolute right-20 top-1/2 hidden -translate-y-1/2 lg:block">
-          <div className="relative h-24 w-16 overflow-hidden rounded-lg opacity-70">
-            <Image
-              src={getImageUrl(images[(currentImageIndex + 1) % images.length])}
-              alt="Next"
-              fill
-              sizes="100vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-      </section>
+      <ProjectGallery key={project.id} title={project.mainTitle} images={project.images} videos={project.videos} detail />
 
       {/* Project Details Section */}
       <section className="relative px-4 py-12 sm:px-6 md:py-16 lg:px-8 lg:py-20">

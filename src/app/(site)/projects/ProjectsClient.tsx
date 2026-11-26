@@ -34,23 +34,6 @@ const ProjectsClient = ({ projects }: ProjectsClientProps) => {
     return () => clearInterval(interval)
   }, [heroImages.length])
 
-  const openProjectModal = (project: PublicProject) => {
-    setSelectedProject({
-      id: project.id,
-      mainTitle: project.mainTitle,
-      client: project.client,
-      location: project.location,
-      date: project.date,
-      clientLogo: project.clientLogo,
-      category: project.category,
-      featured: project.featured,
-      overview: project.overview,
-      stats: project.stats as { value: string; label: string }[],
-      services: project.services,
-      images: project.images,
-    })
-  }
-
   const closeProjectModal = () => {
     setSelectedProject(null)
   }
@@ -146,7 +129,7 @@ const ProjectsClient = ({ projects }: ProjectsClientProps) => {
             {projects.map((project) => (
               <div
                 key={project.id}
-                onClick={() => openProjectModal(project)}
+                onClick={() => setSelectedProject(project)}
                 className="group block w-full overflow-hidden rounded-[20px] bg-[#2B353C]/60 backdrop-blur-sm transition-all duration-300 hover:border-[#73828D]/40 hover:shadow-lg cursor-pointer"
               >
                 <div className="flex items-center justify-between border-b border-[#73828D]/20 px-3 sm:px-4 md:px-5 -py-3 max-h-23">

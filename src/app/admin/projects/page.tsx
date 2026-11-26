@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Plus, Edit, Trash2, Eye, Loader2 } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Loader2, GripVertical, ArrowDown, ArrowUp } from 'lucide-react'
 import { getImageUrl } from '@/src/lib/image-utils'
 
 interface Project {
@@ -25,6 +25,12 @@ export default function ProjectsListPage() {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [draftOrder, setDraftOrder] = useState<Project[] | null>(null)
+  const [draggedId, setDraggedId] = useState<string | null>(null)
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const [savingOrder, setSavingOrder] = useState(false)
+  const [orderError, setOrderError] = useState('')
+  const [orderNotice, setOrderNotice] = useState('')
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -62,12 +68,47 @@ export default function ProjectsListPage() {
       })
       const data = await response.json()
       if (data.success) {
-        setProjects(projects.filter((p) => p.id !== id))
+        setProjects((current) => current.filter((p) => p.id !== id))
       }
     } catch (error) {
       console.error('Error deleting project:', error)
     } finally {
       setDeleting(null)
+    }
+  }
+
+  function moveProject(id: string, targetIndex: number) {
+    setDraftOrder((current) => {
+      if (!current) return current
+      const sourceIndex = current.findIndex((project) => project.id === id)
+      if (sourceIndex < 0 || targetIndex === sourceIndex || targetIndex < 0 || targetIndex >= current.length) return current
+
+      const reordered = [...current]
+      const [project] = reordered.splice(sourceIndex, 1)
+      reordered.splice(targetIndex, 0, project)
+      return reordered
+    })
+  }
+
+  async function saveOrder() {
+    if (!draftOrder) return
+    setSavingOrder(true)
+    setOrderError('')
+    try {
+      const response = await fetch('/api/projects/order', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: draftOrder.map(({ id }) => id) }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Failed to save project order.')
+      setProjects(draftOrder)
+      setDraftOrder(null)
+      setOrderNotice('Project order saved.')
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : 'Failed to save project order.')
+    } finally {
+      setSavingOrder(false)
     }
   }
 
@@ -90,16 +131,75 @@ export default function ProjectsListPage() {
           <h1 className="text-3xl font-bold text-white">Projects</h1>
           <p className="mt-2 text-gray-400">Manage your portfolio projects</p>
         </div>
-        <Link
-          href="/admin/projects/new"
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
-        >
-          <Plus className="h-4 w-4" />
-          Add Project
-        </Link>
+        {!draftOrder && (
+          <div className="flex flex-wrap justify-end gap-3">
+            {projects.length > 1 && (
+              <button
+                type="button"
+                disabled={!!deleting}
+                onClick={() => { setOrderNotice(''); setDraftOrder(projects) }}
+                className="rounded-lg bg-[#2B353C] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#3B454C] disabled:opacity-50"
+              >
+                Reorder Projects
+              </button>
+            )}
+            <Link
+              href="/admin/projects/new"
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4" />
+              Add Project
+            </Link>
+          </div>
+        )}
       </div>
 
-      <div className="rounded-xl bg-[#1a1f25] border border-[#2B353C] overflow-hidden">
+      {orderNotice && <p role="status" className="mb-4 text-sm text-green-400">{orderNotice}</p>}
+      {draftOrder ? (
+        <div className="rounded-xl border border-[#2B353C] bg-[#1a1f25] p-4">
+          <p className="mb-4 text-sm text-gray-300">Drag projects into place or use the arrow buttons. The homepage shows the first six.</p>
+          {orderError && <p role="alert" className="mb-4 text-sm text-red-400">{orderError}</p>}
+          <ol className="space-y-2">
+            {draftOrder.map((project, index) => (
+              <li
+                key={project.id}
+                draggable={!savingOrder}
+                onDragStart={(event) => {
+                  event.dataTransfer.setData('text/plain', project.id)
+                  event.dataTransfer.effectAllowed = 'move'
+                  setDraggedId(project.id)
+                }}
+                onDragOver={(event) => {
+                  if (!draggedId) return
+                  event.preventDefault()
+                  event.dataTransfer.dropEffect = 'move'
+                  setDropTarget(project.id)
+                }}
+                onDrop={(event) => {
+                  event.preventDefault()
+                  if (draggedId) moveProject(draggedId, index)
+                  setDraggedId(null)
+                  setDropTarget(null)
+                }}
+                onDragEnd={() => { setDraggedId(null); setDropTarget(null) }}
+                className={`flex cursor-grab items-center gap-3 rounded-lg border p-3 text-white ${dropTarget === project.id ? 'border-blue-400 bg-blue-500/10' : 'border-[#3B454C]'} ${draggedId === project.id ? 'opacity-50' : ''}`}
+              >
+                <GripVertical aria-hidden="true" className="h-5 w-5 shrink-0 text-gray-400" />
+                <span className="min-w-0 flex-1 break-words">{project.mainTitle}</span>
+                <button type="button" onClick={() => moveProject(project.id, index - 1)} disabled={savingOrder || index === 0} aria-label={`Move ${project.mainTitle} up`} className="rounded p-2 hover:bg-[#2B353C] disabled:opacity-35"><ArrowUp size={16} /></button>
+                <button type="button" onClick={() => moveProject(project.id, index + 1)} disabled={savingOrder || index === draftOrder.length - 1} aria-label={`Move ${project.mainTitle} down`} className="rounded p-2 hover:bg-[#2B353C] disabled:opacity-35"><ArrowDown size={16} /></button>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 flex gap-3">
+            <button type="button" disabled={savingOrder} onClick={saveOrder} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+              {savingOrder ? 'Saving…' : 'Save Order'}
+            </button>
+            <button type="button" disabled={savingOrder} onClick={() => { setDraftOrder(null); setOrderError('') }} className="rounded-lg bg-[#2B353C] px-4 py-2.5 text-sm text-white hover:bg-[#3B454C] disabled:opacity-50">Cancel</button>
+          </div>
+        </div>
+      ) : (
+      <div className="rounded-xl bg-[#1a1f25] border border-[#2B353C] overflow-x-auto">
         {projects.length > 0 ? (
           <table className="w-full">
             <thead className="bg-[#2B353C]/50">
@@ -198,6 +298,7 @@ export default function ProjectsListPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   )
 }

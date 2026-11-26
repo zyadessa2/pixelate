@@ -17,6 +17,7 @@ interface ProjectData {
   stats: { value: string; label: string }[]
   services: string[]
   images: string[]
+  videos: string[]
   clientLogo: string
 }
 
@@ -88,6 +89,7 @@ export default function EditProjectPage() {
             stats: project.stats,
             services: project.services,
             images: project.images,
+            videos: project.videos,
             clientLogo: project.clientLogo
           }}
           projectId={project.id}

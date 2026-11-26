@@ -1,27 +1,11 @@
 'use client'
 
-import Image from 'next/image'
-import { X, ChevronLeft, ChevronRight, MapPin, Calendar } from 'lucide-react'
-import { useState, useEffect } from 'react'
-import { getImageUrl } from '@/src/lib/image-utils'
+import { X, MapPin, Calendar } from 'lucide-react'
+import { useEffect } from 'react'
+import type { PublicProject } from '@/src/lib/projects'
+import ProjectGallery from './ProjectGallery'
 
-export interface Project {
-  id: string
-  mainTitle: string
-  client: string
-  location: string
-  date: string
-  clientLogo: string
-  category: string
-  featured: boolean
-  overview: string
-  stats: { value: string; label: string }[]
-  services: string[]
-  images: string[]
-  views?: number
-  createdAt?: string
-  updatedAt?: string
-}
+export type Project = PublicProject
 
 interface ProjectModalProps {
   project: Project | null
@@ -29,11 +13,8 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
-
   useEffect(() => {
     if (project) {
-      setCurrentImageIndex(0)
       document.body.style.overflow = 'hidden'
       
       // Track project view
@@ -52,14 +33,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   }, [project])
 
   if (!project) return null
-
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % project.images.length)
-  }
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + project.images.length) % project.images.length)
-  }
 
   return (
     <div 
@@ -83,84 +56,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           <X className="h-6 w-6 text-white" />
         </button>
 
-        {/* Hero Image with Carousel */}
-        <div className="relative h-[300px] w-full sm:h-[400px] md:h-[500px]">
-          <Image
-            src={getImageUrl(project.images[currentImageIndex])}
-            alt={`${project.mainTitle} - Image ${currentImageIndex + 1}`}
-            fill
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-black/40" />
-
-          {/* Navigation Arrows */}
-          {project.images.length > 1 && (
-            <>
-              <button
-                onClick={prevImage}
-                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 backdrop-blur-sm transition-all hover:bg-white/20"
-                aria-label="Previous image"
-              >
-                <ChevronLeft className="h-5 w-5 text-white" />
-              </button>
-              <button
-                onClick={nextImage}
-                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 backdrop-blur-sm transition-all hover:bg-white/20"
-                aria-label="Next image"
-              >
-                <ChevronRight className="h-5 w-5 text-white" />
-              </button>
-            </>
-          )}
-
-          {/* Main Title */}
-          {/* <div className="absolute inset-0 flex items-center justify-center">
-            <h2 className="font-[family-name:var(--font-outerion)] text-5xl font-normal text-white drop-shadow-2xl sm:text-6xl md:text-7xl text-center px-4">
-              {project.mainTitle}
-            </h2>
-          </div> */}
-
-          {/* Image Indicators */}
-          {project.images.length > 1 && (
-            <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
-              {project.images.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentImageIndex(index)}
-                  className={`h-2 w-2 rounded-full transition-all ${
-                    index === currentImageIndex ? 'w-8 bg-white' : 'bg-white/50 hover:bg-white/70'
-                  }`}
-                  aria-label={`Go to image ${index + 1}`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Thumbnails */}
-        {/* {project.images.length > 1 && (
-          <div className="flex gap-2 p-4 overflow-x-auto bg-[#1a1f25]">
-            {project.images.map((img, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentImageIndex(index)}
-                className={`relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg transition-all ${
-                  index === currentImageIndex 
-                    ? 'ring-2 ring-white ring-offset-2 ring-offset-[#1a1f25]' 
-                    : 'opacity-60 hover:opacity-100'
-                }`}
-              >
-                <Image
-                  src={getImageUrl(img)}
-                  alt={`Thumbnail ${index + 1}`}
-                  fill
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        )} */}
+        <ProjectGallery key={project.id} title={project.mainTitle} images={project.images} videos={project.videos} />
 
         {/* Project Details */}
         <div className="p-6 sm:p-8 md:p-10">

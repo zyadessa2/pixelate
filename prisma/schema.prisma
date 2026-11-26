@@ -33,6 +33,8 @@ model Project {
   stats      Stat[]
   services   String[]
   images     String[]
+  videos     String[] @default([])
+  appendToPortfolio Boolean?
   clientLogo String
   views      Int      @default(0)
   createdAt  DateTime @default(now())
@@ -41,6 +43,29 @@ model Project {
   analytics Analytics[]
 
   @@map("projects")
+}
+
+model ProjectOrder {
+  id         String   @id @map("_id")
+  projectIds String[] @db.ObjectId
+
+  @@map("project_order")
+}
+
+model Team {
+  id       String       @id @map("_id")
+  revision Int
+  members  TeamMember[]
+
+  @@map("team")
+}
+
+type TeamMember {
+  id       String
+  name     String
+  position String
+  image    String
+  visible  Boolean
 }
 
 type Stat {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/src/lib/auth'
 import prisma from '@/src/lib/prisma'
+import { normalizeDriveVideos } from '@/src/lib/drive-video'
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
@@ -73,6 +74,10 @@ export async function PUT(
     }
 
     const body = await request.json()
+    const videos = body.videos === undefined ? undefined : normalizeDriveVideos(body.videos)
+    if (videos === null) {
+      return NextResponse.json({ success: false, error: 'Use Google Drive file links for videos.' }, { status: 400 })
+    }
 
     const project = await prisma.project.update({
       where: { id },
@@ -87,6 +92,7 @@ export async function PUT(
         stats: body.stats,
         services: body.services,
         images: body.images,
+        videos,
         clientLogo: body.clientLogo
       }
     })

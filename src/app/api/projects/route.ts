@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/src/lib/auth'
 import prisma from '@/src/lib/prisma'
+import type { Prisma } from '@prisma/client'
+import { getSavedProjectOrder, newestProjectsFirst, orderPortfolioProjects } from '@/src/lib/project-order'
+import { normalizeDriveVideos } from '@/src/lib/drive-video'
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
@@ -15,8 +18,7 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category')
     const limit = searchParams.get('limit')
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const where: any = {}
+    const where: Prisma.ProjectWhereInput = {}
 
     if (featured === 'true') {
       where.featured = true
@@ -26,13 +28,15 @@ export async function GET(request: NextRequest) {
       where.category = category
     }
 
-    const projects = await prisma.project.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      ...(limit ? { take: parseInt(limit, 10) } : {})
-    })
+    const [projects, order] = await Promise.all([
+      prisma.project.findMany({ where, orderBy: newestProjectsFirst }),
+      getSavedProjectOrder(),
+    ])
+    const ordered = orderPortfolioProjects(projects, order?.projectIds ?? [])
+    const count = limit === null ? undefined : Number(limit)
+    const data = count !== undefined && Number.isInteger(count) && count >= 0 ? ordered.slice(0, count) : ordered
 
-    return NextResponse.json({ success: true, data: projects })
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error('Error fetching projects:', error)
     return NextResponse.json(
@@ -55,6 +59,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
+    const videos = normalizeDriveVideos(body.videos === undefined ? [] : body.videos)
+    if (!videos) {
+      return NextResponse.json({ success: false, error: 'Use Google Drive file links for videos.' }, { status: 400 })
+    }
 
     const project = await prisma.project.create({
       data: {
@@ -68,6 +76,8 @@ export async function POST(request: NextRequest) {
         stats: body.stats || [],
         services: body.services || [],
         images: body.images || [],
+        videos,
+        appendToPortfolio: true,
         clientLogo: body.clientLogo
       }
     })

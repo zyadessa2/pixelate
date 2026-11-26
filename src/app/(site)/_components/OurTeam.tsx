@@ -1,44 +1,12 @@
-import Image from 'next/image'
 import Header from '@/src/components/Header'
+import TeamPhoto from '@/src/components/TeamPhoto'
+import { getTeam } from '@/src/lib/team-data'
 
-const OurTeam = () => {
-  const team = [
-    {
-      image: "/team/team-1.png",
-      name: "ESLAM MAHROUS",
-      position: "CEO"
-    },
-    {
-      image: "/team/team-2.png",
-      name: "RAMY WADIE",
-      position: "Account Director"
-    },
-    {
-      image: "/team/team-3.png",
-      name: "MOHAMED ASHRAF",
-      position: "Operations & Logistics coordinator"
-    },
-    {
-      image: "/team/team-4.png",
-      name: "VIKRAM SETHI",
-      position: "Creative Director"
-    },
-    {
-      image: "/team/team-5.png",
-      name: "ELIAS SARKIS",
-      position: "Production Manager"
-    },
-    {
-      image: "/team/team-6.png",
-      name: "YASMINA FARHAT",
-      position: "Event Project Manager"
-    },
-    {
-      image: "/team/team-7.jpg",
-      name: "KARIM WAEL",
-      position: "Senior Graphic & Web Designer"
-    }
-  ]
+const OurTeam = async () => {
+  const { members } = await getTeam()
+  const team = members.filter((member) => member.visible)
+  const [firstMember] = team
+  if (!firstMember) return null
 
   return (
     <section id="team" className="bg-[#0F1419] relative min-h-screen px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24 overflow-hidden">
@@ -74,21 +42,21 @@ const OurTeam = () => {
         <div className="mb-6 sm:hidden">
           <div className="group relative flex flex-col items-center text-center">
             <div className="relative w-full aspect-[3/4] overflow-hidden rounded-[10px] mb-4">
-              <Image
-                src={team[0].image}
-                alt={team[0].name}
-                fill
+              <TeamPhoto
+                image={firstMember.image}
+                name={firstMember.name}
+                sizes="100vw"
                 className="object-cover grayscale transition-all duration-300 group-hover:grayscale-0"
               />
             </div>
 
             <div className="space-y-1">
               <h3 className="font-[family-name:var(--font-poppins)] text-sm font-semibold text-white uppercase tracking-wide">
-                {team[0].name}
+                {firstMember.name}
               </h3>
 
               <p className="font-[family-name:var(--font-poppins)] text-xs text-gray-400">
-                {team[0].position}
+                {firstMember.position}
               </p>
             </div>
           </div>
@@ -97,14 +65,14 @@ const OurTeam = () => {
         <div className="grid gap-6 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-7">
           {team.map((member, index) => (
             <div
-              key={index}
+              key={member.id}
               className={`group relative flex flex-col items-center text-center ${index === 0 ? 'hidden sm:flex' : ''}`}
             >
               <div className="relative w-full aspect-[3/4] overflow-hidden rounded-[10px] mb-4">
-                <Image
-                  src={member.image}
-                  alt={member.name}
-                  fill
+                <TeamPhoto
+                  image={member.image}
+                  name={member.name}
+                  sizes="(min-width: 1280px) 14vw, (min-width: 768px) 33vw, 50vw"
                   className="object-cover grayscale transition-all duration-300 group-hover:grayscale-0"
                 />
               </div>

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
-import { LayoutDashboard, FolderOpen, BarChart3, LogOut, Home, Users } from 'lucide-react'
+import { LayoutDashboard, FolderOpen, BarChart3, LogOut, Home, Users, ContactRound } from 'lucide-react'
 
 const Sidebar = () => {
   const pathname = usePathname()
@@ -12,6 +12,7 @@ const Sidebar = () => {
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/projects', label: 'Projects', icon: FolderOpen },
     { href: '/admin/clients', label: 'Clients', icon: Users },
+    { href: '/admin/team', label: 'Team', icon: ContactRound },
     { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 }
   ]
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Plus, X, Loader2 } from 'lucide-react'
 import { getImageUrl } from '@/src/lib/image-utils'
+import { getDriveVideoLinks, normalizeDriveVideos } from '@/src/lib/drive-video'
 
 interface Stat {
   value: string
@@ -22,6 +23,7 @@ interface ProjectFormData {
   stats: Stat[]
   services: string[]
   images: string[]
+  videos: string[]
   clientLogo: string
 }
 
@@ -41,6 +43,7 @@ const defaultFormData: ProjectFormData = {
   stats: [{ value: '', label: '' }],
   services: [''],
   images: [''],
+  videos: [],
   clientLogo: ''
 }
 
@@ -128,12 +131,15 @@ const ProjectForm = ({ initialData, projectId }: ProjectFormProps) => {
     setError('')
 
     try {
-      // Filter out empty values
+      const videos = normalizeDriveVideos(formData.videos)
+      if (!videos) throw new Error('Enter a Google Drive file link for each video.')
+
       const cleanedData = {
         ...formData,
         stats: formData.stats.filter((s) => s.value && s.label),
         services: formData.services.filter((s) => s),
-        images: formData.images.filter((i) => i)
+        images: formData.images.filter((i) => i),
+        videos
       }
 
       const url = projectId ? `/api/projects/${projectId}` : '/api/projects'
@@ -455,6 +461,41 @@ const ProjectForm = ({ initialData, projectId }: ProjectFormProps) => {
               )}
             </div>
           ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-medium text-gray-200">Project Videos</h2>
+            <p id="project-video-help" className="mt-1 text-sm text-gray-400">Upload the video to Google Drive and set access to Anyone with the link (Viewer). Videos appear after the photos.</p>
+          </div>
+          <button type="button" onClick={() => setFormData((prev) => ({ ...prev, videos: [...prev.videos, ''] }))}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#2B353C] px-3 py-2 text-sm text-white hover:bg-[#3B454C]">
+            <Plus size={16} /> Add Drive Video
+          </button>
+        </div>
+        <div className="space-y-3">
+          {formData.videos.map((video, index) => {
+            const links = getDriveVideoLinks(video)
+            return (
+              <div key={index} className="flex flex-wrap items-center gap-2">
+                <input type="url" value={video} aria-label={`Google Drive video link ${index + 1}`} aria-describedby="project-video-help"
+                  placeholder="https://drive.google.com/file/d/…/view"
+                  onChange={(event) => {
+                    const url = event.target.value
+                    setFormData((prev) => ({ ...prev, videos: prev.videos.map((item, i) => i === index ? url : item) }))
+                  }}
+                  className="min-w-48 flex-1 rounded-lg border border-[#3B454C] bg-[#2B353C] px-4 py-3 text-white placeholder-gray-500" />
+                {links && <a href={links.view} target="_blank" rel="noopener noreferrer" className="px-2 text-sm text-blue-300 hover:underline">Open in Drive</a>}
+                <button type="button" aria-label={`Remove video ${index + 1}`}
+                  onClick={() => setFormData((prev) => ({ ...prev, videos: prev.videos.filter((_, i) => i !== index) }))}
+                  className="rounded-lg bg-red-500/10 p-3 text-red-400 hover:bg-red-500/20">
+                  <X size={16} />
+                </button>
+              </div>
+            )
+          })}
         </div>
       </div>
 
