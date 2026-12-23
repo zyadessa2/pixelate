@@ -3,13 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
-import { LayoutDashboard, FolderOpen, BarChart3, LogOut, Home, Users, ContactRound } from 'lucide-react'
+import { LayoutDashboard, FolderOpen, BarChart3, LogOut, Home, Users, ContactRound, Inbox } from 'lucide-react'
 
 const Sidebar = () => {
   const pathname = usePathname()
 
   const navItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin/contacts', label: 'Contact Requests', icon: Inbox },
     { href: '/admin/projects', label: 'Projects', icon: FolderOpen },
     { href: '/admin/clients', label: 'Clients', icon: Users },
     { href: '/admin/team', label: 'Team', icon: ContactRound },

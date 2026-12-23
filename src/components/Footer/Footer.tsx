@@ -11,7 +11,7 @@ const Footer = () => {
     { name: 'Portfolio', href: '/#portfolio' },
     { name: 'Clients', href: '/#clients' },
     { name: 'Services', href: '/#service' },
-    { name: 'Contact', href: '/#contact' }
+    { name: 'Contact', href: '/contact' }
   ]
 
   const services = [

@@ -112,13 +112,13 @@ const Navbar = () => {
 
         {/* Right Side - Contact Button & Mobile Toggle */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a
-            href="#contact"
-            onClick={(e) => handleSmoothScroll(e, 'contact')}
+          <Link
+            href="/contact"
+            onClick={closeMobileMenu}
             className="hidden rounded-full bg-gray-700 px-4 py-2 text-sm text-white text-center transition-all hover:bg-gray-600 active:scale-95 sm:block lg:px-6 xl:text-base mx-auto cursor-pointer"
           >
             Contact Us
-          </a>
+          </Link>
 
           {/* Mobile Menu Button */}
           <button
@@ -190,13 +190,13 @@ const Navbar = () => {
             Process
           </a>
           <div className="mt-2 border-t border-white/10 pt-3">
-            <a
-              href="#contact"
-              onClick={(e) => handleSmoothScroll(e, 'contact')}
+            <Link
+              href="/contact"
+              onClick={closeMobileMenu}
               className="block rounded-full bg-gradient-to-r from-gray-700 to-gray-600 px-6 py-3.5 text-center text-base font-medium text-white transition-all hover:from-gray-600 hover:to-gray-500 active:scale-[0.98] sm:text-lg cursor-pointer"
             >
               Contact Us
-            </a>
+            </Link>
           </div>
         </div>
       </motion.div>

@@ -108,3 +108,14 @@ enum AnalyticsType {
   project_view
   click
 }
+
+model ContactRequest {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  phone       String
+  email       String?
+  companyName String?
+  createdAt   DateTime @default(now())
+
+  @@map("contact_requests")
+}

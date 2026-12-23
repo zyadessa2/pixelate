@@ -49,12 +49,12 @@ const Hero = () => {
           >
             Our Projects
           </Link>
-          <a
-            href="#contact"
+          <Link
+            href="/contact"
             className="inline-flex h-[45px] items-center justify-center gap-[10.187px] rounded-full border-2 border-white/80 px-8 py-2 text-sm text-white transition-all hover:bg-white/10 sm:h-[50.935px] sm:px-[40.748px] sm:py-[10.187px] sm:text-base cursor-pointer"
           >
             Contact Us
-          </a>
+          </Link>
         </div>
       </div>
     </section>
